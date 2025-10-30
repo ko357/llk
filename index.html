@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كويز الخلاصه | محاضرة الموارد</title>
+
+  <style>
+    /* إضافة خط افتراضي يدعم العربية بشكل جيد */
+        body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* تصميم زر البداية بتدرج احترافي */
+        #start-btn {
+            background-image: linear-gradient(to right, #1D4ED8, #3B82F6); /* blue-700 to blue-500 */
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.5);
+        }
+        #start-btn:hover {
+            background-image: linear-gradient(to right, #2563EB, #60A5FA);
+        }
+
+        /* تصميم البطاقة الرئيسية بظل أعمق */
+        .quiz-card {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* كلاس لإظهار الإجابة المختارة */
+        .selected {
+            background-color: #DBEAFE !important; /* blue-100 */
+            border-color: #2563EB !important; /* blue-600 */
+            color: #1E40AF !important; /* blue-800 */
+            font-weight: 600;
+        }
+        
+        /* كلاسات خاصة لإظهار الإجابة الصحيحة والخاطئة في شاشة المراجعة */
+        .review-correct {
+            background-color: #D1FAE5; /* green-100 */
+            color: #065F46; /* green-800 */
+            border-right: 4px solid #10B981;
+        }
+        .review-incorrect {
+            background-color: #FEE2E2; /* red-100 */
+            color: #991B1B; /* red-800 */
+            border-right: 4px solid #EF4444;
+        }
+        .review-skipped {
+            background-color: #FEF3C7; /* yellow-100 */
+            color: #92400E; /* yellow-800 */
+            border-right: 4px solid #F59E0B;
+        }
+        .review-item {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .review-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        /* حركة الدخول للسؤال */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+  </style>
+
+  
+</head>
+<body>
+  <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+
+
+
+    <div class="bg-white w-full max-w-3xl rounded-2xl quiz-card p-6 md:p-10 my-8">
+        
+        <!-- شاشة البداية -->
+        <div id="start-screen" class="text-center">
+            <h1 class="text-4xl font-extrabold text-blue-800 mb-2">سلسلة الخلاصة</h1>
+            <p class="text-xl font-semibold text-gray-700 mb-8">كويز الموارد: الغابات والنباتات الطبيعية</p>
+            <div class="p-6 bg-blue-50 rounded-lg mb-8 border-l-4 border-blue-600">
+                <p class="text-lg text-gray-700">
+                    <span class="font-bold text-blue-700">ملاحظة:</span> هذا اختبار نهائي بـ 20 سؤال بدون وقت محدد. النتيجة النهائية ومراجعة الإجابات ستظهر فقط بعد إتمام الكويز.
+                </p>
+            </div>
+            <button id="start-btn" class="w-full text-white font-bold py-3 px-6 rounded-lg text-xl transition-all duration-300 transform hover:scale-[1.02]">
+                ابدأ التحدي الآن
+            </button>
+            <p class="mt-8 text-sm text-gray-500">إعداد وتصميم: A/kourdy</p>
+        </div>
+
+        <!-- شاشة الكويز -->
+        <div id="quiz-screen" class="hidden">
+            <div class="mb-6">
+                <div class="flex justify-center items-center mb-4">
+                    <span class="text-xl font-extrabold text-gray-800 bg-blue-100 py-1 px-4 rounded-full shadow-inner">
+                        سؤال <span id="question-number" class="mx-1">1</span> / 20
+                    </span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-300" style="width: 5%"></div>
+                </div>
+            </div>
+            
+            <h2 id="question-text" class="text-2xl font-bold text-gray-900 mb-6 border-b pb-4 mt-6 fade-in">
+                ...
+            </h2>
+            
+            <div id="options-container" class="space-y-4 fade-in">
+                <!-- الأزرار ستضاف هنا بالـ JavaScript -->
+            </div>
+            
+            <div class="flex justify-between mt-10 gap-4">
+                <button id="prev-btn" class="w-1/2 bg-gray-300 text-gray-700 font-bold py-3 rounded-lg hover:bg-gray-400 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                    السؤال السابق
+                </button>
+                <button id="next-btn" class="w-1/2 bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                    التالي
+                </button>
+            </div>
+        </div>
+
+        <!-- شاشة النتائج -->
+        <div id="results-screen" class="hidden text-center">
+            <h1 id="result-title" class="text-4xl font-extrabold text-blue-800 mb-4">نتائج الكويز</h1>
+            <div class="p-8 bg-blue-50 rounded-xl mb-8 border-4 border-blue-200">
+                <p class="text-2xl font-medium text-gray-700 mb-4">
+                    حصيلتك النهائية:
+                    <br>
+                    <span id="score-text" class="text-7xl font-extrabold text-blue-600 block my-4">0 / 20</span>
+                </p>
+                <p id="result-message" class="text-2xl font-bold mb-4 text-gray-800"></p>
+            </div>
+            
+            <!-- منطقة مراجعة الإجابات -->
+            <div id="review-container" class="mt-10 text-right">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b-4 border-gray-200 pb-2">مراجعة شاملة لإجاباتك</h2>
+                <div id="results-review-container">
+                    <!-- المراجعة ستضاف هنا بالـ JavaScript -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+  <script>
+    // --- 1. بيانات الكويز (20 سؤال) ---
+        const quizData = [
+            // الـ 10 أسئلة الأصلية
+            {
+                question: "ما هو التعريف الصحيح لـ \"النبات الطبيعي\" كما ورد في المحاضرة؟",
+                options: [
+                    { text: "النبات الذي ينمو دون تدخل الإنسان فيه.", isCorrect: true },
+                    { text: "النباتات التي تُستخدم كمصدر أساسي للأخشاب فقط.", isCorrect: false },
+                    { text: "النباتات التي تنمو في المناطق الصحراوية فقط.", isCorrect: false },
+                    { text: "كل نبات يزرعه الإنسان ويقوم برعايته.", isCorrect: false }
+                ]
+            },
+            {
+                question: "أي من الأشجار التالية تُصنّف ضمن \"الأخشاب اللينة\" (المخروطية)؟",
+                options: [
+                    { text: "البلوط والجوز.", isCorrect: false },
+                    { text: "الصنوبر والأرز.", isCorrect: true },
+                    { text: "السافانا والاستبس.", isCorrect: false },
+                    { text: "الأدغال والمانجروف.", isCorrect: false }
+                ]
+            },
+            {
+                question: "بماذا تتميز \"الأخشاب الصلبة\" حسب المحاضرة؟",
+                options: [
+                    { text: "تأخذ شكل الهرم وتنمو في العروض العليا.", isCorrect: false },
+                    { text: "تنمو في العروض المدارية والوسطى (شرق وغرب القارات).", isCorrect: true },
+                    { text: "تنمو في فصل الصيف وأمطارها صيفية.", isCorrect: false },
+                    { text: "تنمو في الشواطئ الضحلة مثل المانجروف.", isCorrect: false }
+                ]
+            },
+            {
+                question: "أين يتركز توزيع \"الغابات الموسمية\"؟",
+                options: [
+                    { text: "حوض الأمازون وسواحل شرق إفريقيا.", isCorrect: false },
+                    { text: "غرب القارات بين دائرتي عرض °30 إلى °40.", isCorrect: false },
+                    { text: "جنوب شرق آسيا، الهند، وباكستان.", isCorrect: true },
+                    { text: "من المحيط الهادي إلى وسط أوروبا وأمريكا الشمالية.", isCorrect: false }
+                ]
+            },
+            {
+                question: "أين تمتد \"الغابات الصنوبرية (المخروطية)\"؟",
+                options: [
+                    { text: "غرب الولايات المتحدة وجنوب غرب إفريقيا.", isCorrect: false },
+                    { text: "شبه جزيرة الملايا وجزر الهند الشرقية.", isCorrect: false },
+                    { text: "بين دائرتي عرض 50 إلى 60 شمالاً.", isCorrect: true },
+                    { text: "حول حوض الأمازون فقط.", isCorrect: false }
+                ]
+            },
+            {
+                question: "كم تبلغ المساحة الإجمالية للغابات بالهكتار (متر) حسب الجدول؟",
+                options: [
+                    { text: "1120", isCorrect: false },
+                    { text: "1680", isCorrect: false },
+                    { text: "4000", isCorrect: false },
+                    { text: "2800", isCorrect: true }
+                ]
+            },
+            {
+                question: "كم تشكل نسبة \"الغابات المدارية\" من إجمالي مساحة الغابات؟",
+                options: [
+                    { text: "40%", isCorrect: false },
+                    { text: "60%", isCorrect: true },
+                    { text: "20%", isCorrect: false },
+                    { text: "80%", isCorrect: false }
+                ]
+            },
+            {
+                question: "كم يبلغ الإنتاج العالمي من \"الأخشاب الصناعية\" بالمليون متر مكعب؟",
+                options: [
+                    { text: "1604", isCorrect: false },
+                    { text: "2990", isCorrect: false },
+                    { text: "1386", isCorrect: true },
+                    { text: "456", isCorrect: false }
+                ]
+            },
+            {
+                question: "ما هي المنطقة التي تحتل المركز الأول في إنتاج \"الأخشاب الصناعية\" عالمياً؟",
+                options: [
+                    { text: "إفريقيا", isCorrect: false },
+                    { text: "روسيا", isCorrect: false },
+                    { text: "أوروبا", isCorrect: false },
+                    { text: "أمريكا الشمالية", isCorrect: true }
+                ]
+            },
+            {
+                question: "ما هي أكثر الدول المصدرة لـ \"الأخشاب الصنوبرية\" عالمياً حسب المحاضرة؟",
+                options: [
+                    { text: "روسيا (18%)", isCorrect: false },
+                    { text: "الولايات المتحدة (52%)", isCorrect: true },
+                    { text: "نيوزيلندا (18%)", isCorrect: false },
+                    { text: "دول غرب أوروبا", isCorrect: false }
+                ]
+            },
+            // --- 10 أسئلة جديدة ---
+            {
+                question: "ما هو المورد النباتي الذي يُعرّف بأنه \"مرتبط بالمراعي، مثل السافانا والاستبس\"؟",
+                options: [
+                    { text: "الصحاري", isCorrect: false },
+                    { text: "الغابات", isCorrect: false },
+                    { text: "الحشائش", isCorrect: true },
+                    { text: "الأدغال", isCorrect: false }
+                ]
+            },
+            {
+                question: "ما هي المناطق التي تتكاثف فيها الأشجار وتعتبر المصدر الأساسي للأخشاب؟",
+                options: [
+                    { text: "الغابات", isCorrect: true },
+                    { text: "الصحاري", isCorrect: false },
+                    { text: "الاستبس", isCorrect: false },
+                    { text: "الغابات الشجرية", isCorrect: false }
+                ]
+            },
+            {
+                question: "بماذا تتميز \"الأدغال\" حسب تصنيف الغابات؟",
+                options: [
+                    { text: "لا تسمح للضوء بالوصول لسطح الأرض.", isCorrect: false },
+                    { text: "تتكون من أعشاب وتختفي فيها الأشجار.", isCorrect: false },
+                    { text: "أقل كثافة وأشجارها متباعدة وتسمح بنمو الحشائش.", isCorrect: true },
+                    { text: "تنمو فقط في العروض المدارية.", isCorrect: false }
+                ]
+            },
+            {
+                question: "ما هو النطاق الذي تنشأ فيه \"النباتات اللينة (الأخشاب اللينة)\"؟",
+                options: [
+                    { text: "بين دائرتي عرض 40 إلى 60 شمالاً.", isCorrect: true },
+                    { text: "بين دائرتي عرض 23.5 إلى 40 شمالاً.", isCorrect: false },
+                    { text: "بين دائرتي عرض 30 إلى 40 شمالاً وجنوباً.", isCorrect: false },
+                    { text: "في حوض الأمازون وجزر الهند الشرقية.", isCorrect: false }
+                ]
+            },
+            {
+                question: "أين يتركز توزيع \"غابات البحر المتوسط\"؟",
+                options: [
+                    { text: "جنوب شرق آسيا والهند.", isCorrect: false },
+                    { text: "غرب القارات بين دائرتي عرض °30 إلى °40.", isCorrect: true },
+                    { text: "شمال أستراليا وشبه جزيرة الملايا.", isCorrect: false },
+                    { text: "وسط أوروبا وأمريكا الشمالية.", isCorrect: false }
+                ]
+            },
+            {
+                question: "أي نوع من الغابات تمثل 13.6% من مساحة الغابات العالمية وتضم السافانا والمانجروف؟",
+                options: [
+                    { text: "الغابات الصنوبرية", isCorrect: false },
+                    { text: "الغابات النفضية", isCorrect: false },
+                    { text: "الغابات الاستوائية (المدارية المطيرة)", isCorrect: true },
+                    { text: "غابات البحر المتوسط", isCorrect: false }
+                ]
+            },
+            {
+                question: "حسب تصنيف منظمة الفاو (FAO)، كم تمثل نسبة \"الغابات المفتوحة\"؟",
+                options: [
+                    { text: "20%", isCorrect: false },
+                    { text: "40%", isCorrect: false },
+                    { text: "60%", isCorrect: false },
+                    { text: "80%", isCorrect: true }
+                ]
+            },
+            {
+                question: "ما هو إجمالي إنتاج \"الكتل الخشبية\" عالمياً بالمليون متر مكعب؟",
+                options: [
+                    { text: "1386", isCorrect: false },
+                    { text: "1604", isCorrect: false },
+                    { text: "2990", isCorrect: true },
+                    { text: "944", isCorrect: false }
+                ]
+            },
+            {
+                question: "ما هي المنطقة التي احتلت المركز الأول في توزيع إنتاج \"الكتل الخشبية\"؟",
+                options: [
+                    { text: "إفريقيا (456)", isCorrect: false },
+                    { text: "أمريكا الشمالية (612)", isCorrect: false },
+                    { text: "آسيا (944)", isCorrect: true },
+                    { text: "أوروبا (غير مذكور)", isCorrect: false }
+                ]
+            },
+            {
+                question: "ما هو نوع الأخشاب \"الأكثر تجارة\" عالمياً حسب المحاضرة؟",
+                options: [
+                    { text: "الأخشاب الصلبة", isCorrect: false },
+                    { text: "الأخشاب الصنوبرية", isCorrect: true },
+                    { text: "أخشاب الوقود والفحم", isCorrect: false },
+                    { text: "أخشاب المانجروف", isCorrect: false }
+                ]
+            }
+        ];
+
+        // --- 2. الإعدادات الأولية ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        const questionNumberEl = document.getElementById('question-number');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        
+        const scoreTextEl = document.getElementById('score-text');
+        const resultMessageEl = document.getElementById('result-message');
+        const reviewContainerEl = document.getElementById('results-review-container');
+        const resultTitleEl = document.getElementById('result-title');
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        // --- 3. وظائف الكويز ---
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers.fill(null);
+            reviewContainerEl.innerHTML = ''; // إفراغ المراجعة القديمة
+            
+            displayQuestion();
+        }
+
+        // إزالة وظائف المؤقت: formatTime, startTimer
+
+        function displayQuestion() {
+            const questionData = quizData[currentQuestionIndex];
+            const savedAnswerIndex = userAnswers[currentQuestionIndex];
+            
+            // إضافة وإزالة كلاس الانتقال السلس (Fade In)
+            questionTextEl.classList.remove('fade-in');
+            optionsContainerEl.classList.remove('fade-in');
+            // التأخير بسيط لعرض الحركة في كل مرة
+            setTimeout(() => {
+                questionTextEl.classList.add('fade-in');
+                optionsContainerEl.classList.add('fade-in');
+            }, 50);
+
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            progressBarEl.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+            questionTextEl.textContent = questionData.question;
+            
+            optionsContainerEl.innerHTML = ''; // إفراغ الخيارات القديمة
+            
+            questionData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                // تصميم الخيارات
+                button.classList.add('w-full', 'p-4', 'border', 'border-gray-300', 'rounded-xl', 'text-right', 'cursor-pointer', 'hover:bg-blue-50', 'transition-all', 'duration-200', 'text-lg', 'shadow-sm', 'hover:shadow-md');
+                button.dataset.index = index;
+                
+                if (index === savedAnswerIndex) {
+                    button.classList.add('selected');
+                }
+                
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+            
+            updateNavButtons();
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            
+            userAnswers[currentQuestionIndex] = selectedIndex;
+            
+            // إزالة كلاس 'selected' من كل الأزرار
+            Array.from(optionsContainerEl.children).forEach(button => {
+                button.classList.remove('selected');
+            });
+            
+            // إضافة كلاس 'selected' للزر المختار فقط
+            selectedButton.classList.add('selected');
+            
+            updateNavButtons(); // تفعيل زر "التالي"
+        }
+
+        function updateNavButtons() {
+            // تفعيل/تعطيل زر "السابق"
+            prevBtn.disabled = (currentQuestionIndex === 0);
+            
+            // تغيير نص زر "التالي" في آخر سؤال
+            if (currentQuestionIndex === quizData.length - 1) {
+                // تفعيل الزر دائماً في آخر سؤال للسماح بالإنهاء حتى لو لم يجاوب
+                nextBtn.disabled = false; 
+
+                if (userAnswers.includes(null)) {
+                     nextBtn.textContent = 'إنهاء ومراجعة (توجد أسئلة غير مجابة)';
+                     nextBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                     nextBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                } else {
+                     nextBtn.textContent = 'إنهاء وعرض النتيجة';
+                     nextBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                     nextBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                }
+                nextBtn.onclick = showResults;
+            } else {
+                nextBtn.textContent = 'التالي';
+                nextBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                nextBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                nextBtn.onclick = nextQuestion;
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        function showResults() {
+            // إزالة إيقاف المؤقت
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            // حساب النتيجة
+            score = 0;
+            userAnswers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== null) {
+                    const isCorrect = quizData[questionIndex].options[answerIndex].isCorrect;
+                    if (isCorrect) {
+                        score++;
+                    }
+                }
+            });
+            
+            scoreTextEl.textContent = `${score} / ${quizData.length}`;
+            
+            // عرض رسالة النتيجة
+            let message = "";
+            let emoji = "";
+            const percentage = (score / quizData.length) * 100;
+            if (percentage === 100) {
+                message = "🔥 ما شاء الله! أداء مثالي، أنت فاهم كل نقطة.";
+                emoji = "🏆";
+            } else if (percentage >= 80) {
+                message = "🌟 ممتاز! نتيجة قوية جداً. أنت قريب من العلامة الكاملة.";
+                emoji = "🎉";
+            } else if (percentage >= 60) {
+                message = "✅ جيد جداً. راجع الأسئلة اللي ما عرفتهاش عشان تقفل المحاضرة.";
+                emoji = "👍";
+            } else if (percentage >= 40) {
+                 message = "🧐 تحتاج مراجعة متوسطة. ركز على النقاط الضعيفة في المراجعة.";
+                 emoji = "📚";
+            } else {
+                message = "😔 محتاج تراجع المحاضرة بالكامل قبل الامتحان. بالتوفيق.";
+                emoji = "💡";
+            }
+            resultMessageEl.textContent = `${emoji} ${message}`;
+
+            // إنشاء مراجعة الإجابات
+            generateReview();
+        }
+
+        function generateReview() {
+            reviewContainerEl.innerHTML = ''; // إفراغ المراجعة
+            
+            quizData.forEach((question, qIndex) => {
+                const userAnswerIndex = userAnswers[qIndex];
+                const correctOption = question.options.find(opt => opt.isCorrect);
+                
+                let reviewHtml = `<div class="review-item bg-white shadow-md">`;
+                reviewHtml += `<p class="font-bold text-xl mb-3 text-blue-800">${qIndex + 1}. ${question.question}</p>`;
+                
+                if (userAnswerIndex === null) {
+                    // حالة لم يتم الإجابة
+                    reviewHtml += `<div class="p-3 rounded-lg font-medium review-skipped mt-2">🛑 لم يتم الإجابة</div>`;
+                    reviewHtml += `<div class="p-3 rounded-lg mt-2 font-medium review-correct">✅ الإجابة الصحيحة: ${correctOption.text}</div>`;
+                } else {
+                    const userAnswer = question.options[userAnswerIndex];
+                    const isUserCorrect = userAnswer.isCorrect;
+                    
+                    if (isUserCorrect) {
+                        // حالة الإجابة الصحيحة
+                        reviewHtml += `<div class="p-3 rounded-lg font-medium review-correct">✅ إجابتك: ${userAnswer.text} (صحيح)</div>`;
+                    } else {
+                        // حالة الإجابة الخاطئة
+                        reviewHtml += `<div class="p-3 rounded-lg font-medium review-incorrect">❌ إجابتك: ${userAnswer.text} (خطأ)</div>`;
+                        reviewHtml += `<div class="p-3 rounded-lg mt-2 font-medium review-correct">✅ الإجابة الصحيحة: ${correctOption.text}</div>`;
+                    }
+                }
+                
+                reviewHtml += `</div>`;
+                reviewContainerEl.innerHTML += reviewHtml;
+            });
+        }
+
+        // --- 4. ربط الأزرار ---
+        startBtn.addEventListener('click', startQuiz);
+        prevBtn.addEventListener('click', prevQuestion);
+  </script>
+</body>
+</html>
